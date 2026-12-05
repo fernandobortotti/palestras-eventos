@@ -134,4 +134,17 @@ O que só apareceu ao automatizar (imagens cloud, pacote atual do Caldera, arqui
 
 ## Licença
 
-A definir pelos autores antes da publicação.
+© 2026 Fernando Bortotti.
+
+| Conteúdo | Licença |
+|---|---|
+| Código: `lab.sh`, os `provision.sh`, os scripts Python, os Dockerfiles próprios, o `docker-compose.yml` e o conteúdo do Caldera (abilities, adversary, fact source e payloads) | [MIT](LICENSE) |
+| Textos: os READMEs e os documentos em Markdown (`docs/`, `labs/*/docs/` e `labs/freeBSD-redteam/artex/`) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.pt-br) |
+| Slides: `apresentacao.pdf` | [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/deed.pt-br) |
+
+Arquivos de terceiros mantêm a licença original:
+
+- `labs/BSDCorps-empresa-vitima/docker/teampass/`: o `teampass-docker-start.sh` é o script oficial do [TeamPass](https://github.com/nilsteampassnet/TeamPass) e o `Dockerfile` deriva do oficial; © 2009-2025 Teampass.net, [GPL-3.0](labs/BSDCorps-empresa-vitima/docker/teampass/LICENSE-GPL-3.0).
+- `labs/BSDCorps-empresa-vitima/docker/servidor-arquivos/smb.conf`: copiado do [Vulhub](https://github.com/vulhub/vulhub/tree/master/samba/CVE-2017-7494); © 2017-present phith0n, [MIT](labs/BSDCorps-empresa-vitima/docker/servidor-arquivos/LICENSE-vulhub).
+
+Marcas e logotipos (como BSD TRUST e RedOps) e as capturas de tela de ferramentas de terceiros que aparecem nos slides pertencem aos respectivos donos e não estão cobertos por essas licenças.

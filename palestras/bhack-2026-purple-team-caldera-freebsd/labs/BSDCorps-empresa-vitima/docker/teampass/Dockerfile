@@ -1,3 +1,6 @@
+# Derivado do Dockerfile oficial do TeamPass (© 2009-2025 Teampass.net), sob a licença GPL-3.0
+# (texto em LICENSE-GPL-3.0, neste diretório); as modificações deste lab (2026) estão descritas abaixo.
+#
 # Container dual-homed (net_dmz + net_interna), o ponto de pivô da operação. Build baseado
 # no Dockerfile oficial do próprio projeto TeamPass (richarvey/nginx-php-fpm + clone do repo
 # via teampass-docker-start.sh), fixando deliberadamente GIT_TAG=3.1.4.30 — versao afetada

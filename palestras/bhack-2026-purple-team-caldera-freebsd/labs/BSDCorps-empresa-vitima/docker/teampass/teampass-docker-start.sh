@@ -4,6 +4,8 @@
 # fixada por GIT_TAG (ver Dockerfile deste diretório) dentro do volume de
 # /var/www/html; nas próximas vezes, só repassa para o entrypoint da imagem
 # richarvey/nginx-php-fpm (/start.sh).
+# © 2009-2025 Teampass.net, licença GPL-3.0 (texto em LICENSE-GPL-3.0, neste diretório).
+# O código é o original; só este cabeçalho de comentários foi acrescentado (2026).
 if [ ! -d ${VOL}/.git ];
 then
 	echo "Initial setup..."
