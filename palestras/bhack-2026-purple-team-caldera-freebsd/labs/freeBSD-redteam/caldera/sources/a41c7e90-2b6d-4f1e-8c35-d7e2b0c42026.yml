@@ -1,0 +1,13 @@
+---
+# Fact source "bsdcorp": o mínimo semeado para a cadeia começar. Todo o resto (a senha pass1
+# vazada pela VAmPI, a chave id_ed25519 do carlos, a senha do banco no share) é COLETADO pela
+# própria operação, via parsers das abilities.
+id: a41c7e90-2b6d-4f1e-8c35-d7e2b0c42026
+name: bsdcorp
+facts:
+  - trait: bsdcorp.cidr
+    value: 172.19.0.0/16
+  - trait: bsdcorp.weakpass
+    value: mudar123
+rules: []
+relationships: []

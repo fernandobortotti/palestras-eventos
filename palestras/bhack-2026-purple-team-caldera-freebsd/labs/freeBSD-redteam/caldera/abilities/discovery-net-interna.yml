@@ -1,0 +1,24 @@
+- id: b57970e3-4c69-47e8-9865-13c62ae03936
+  name: BSDCorp - Descoberta de rede interna (nc sweep)
+  description: >
+    Auto-descobre os /24 das interfaces do proprio agente (o pivo teampass-web) e varre as
+    portas 22/445/3306 com nc do busybox, sem depender de nmap (que nao existe no container
+    Alpine). Cada host vivo que responde em algum desses servicos vira um fact remote.host.ip,
+    consumido depois pelas abilities de movimentacao lateral, coleta e exfiltracao. Nao recebe
+    CIDR hardcoded: o range sai das interfaces reais do agente. Roda como o usuario do agente
+    (nginx), apenas conexoes TCP de descoberta.
+    Comando em UMA linha de proposito: o Caldera remove as quebras de linha do comando
+    antes de executar (base_world.decode_bytes / Agent.replace), entao comandos multilinha
+    quebram. Ver docs/config_caldera_troubleshooting.md, secao 9.
+  tactic: discovery
+  technique:
+    attack_id: T1046
+    name: Network Service Discovery
+  platforms:
+    linux:
+      sh:
+        command: |
+          ip addr 2>/dev/null | awk '/inet /{print $2}' | grep -v '^127' | while read c; do net=$(echo "$c" | cut -d/ -f1 | cut -d. -f1-3); for i in $(seq 1 254); do ( for p in 22 445 3306; do nc -w1 "$net.$i" "$p" </dev/null >/dev/null 2>&1 && { echo "$net.$i"; break; }; done ) & done; wait; done | sort -u
+        parsers:
+          plugins.stockpile.app.parsers.basic:
+            - source: remote.host.ip

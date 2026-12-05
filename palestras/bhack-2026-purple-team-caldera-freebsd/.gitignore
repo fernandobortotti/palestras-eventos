@@ -1,0 +1,9 @@
+.lab/
+*.qcow2
+*.qcow2.xz
+*.iso
+*.part
+__pycache__/
+*.pyz
+labs/BSDCorps-empresa-vitima/docker/secrets/*
+!labs/BSDCorps-empresa-vitima/docker/secrets/.gitkeep

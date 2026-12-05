@@ -1,0 +1,20 @@
+---
+# Adversary da operação mostrada na palestra (slides 33-38). Planner recomendado: atomic
+# (executa na ordem abaixo, que é a ordem da kill chain). Roda num único agente Sandcat no
+# pivô (teampass-web); as abilities de serviço disparam a partir dele contra a rede interna.
+id: 5f3d8a2e-6b1c-4e7a-9d20-b5dc0a7e2026
+name: BSDCorp - cadeia completa v2
+description: >
+  Cadeia interna da BSDCorp a partir do pivô TeamPass: descoberta da rede interna, dump de
+  credenciais na VAmPI, SSH lateral (financeiro com senha reusada, TI com senha fraca),
+  coleta da chave privada sem passphrase, root no servidor-backup via sudo NOPASSWD, coleta
+  anônima no Samba e exfiltração da tabela clientes no MariaDB.
+atomic_ordering:
+  - b57970e3-4c69-47e8-9865-13c62ae03936 # 1. Descoberta de rede interna (T1046)
+  - c8a1f0d2-3b47-4e95-a6c1-9d2e7f4b8a30 # 2. Dump de credenciais da VAmPI (T1589)
+  - 7c3e1a90-1b2c-4d3e-8f40-000000000003 # 3. Lateral SSH financeiro, ana (T1021.004)
+  - 7c3e1a90-1b2c-4d3e-8f40-000000000004 # 4. Lateral SSH TI, carlos (T1021.004)
+  - 7c3e1a90-1b2c-4d3e-8f40-000000000005 # 5. Coleta da chave privada SSH (T1552.004)
+  - 7c3e1a90-1b2c-4d3e-8f40-000000000006 # 6. Lateral SSH backup + root via sudo (T1021.004)
+  - 7c3e1a90-1b2c-4d3e-8f40-000000000007 # 7. Coleta SMB anônima, backup_db.conf (T1039)
+  - 7c3e1a90-1b2c-4d3e-8f40-000000000008 # 8. Exfil MySQL da tabela clientes (T1005)

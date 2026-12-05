@@ -1,0 +1,142 @@
+# BSDCorp — empresa fictícia, INTENCIONALMENTE VULNERÁVEL.
+# Rode só dentro de um laboratório isolado (o ../../../lab.sh faz isso numa VM própria).
+#
+# Sub-redes e IPs fixos de propósito: as abilities do Caldera
+# (labs/freeBSD-redteam/caldera/abilities) apontam para 172.19.0.x. Sem IP fixo, o Docker
+# atribui os endereços pela ordem em que os containers sobem e a cadeia quebra.
+#
+# Topologia:
+#   net_dmz          172.18.0.0/16  exposta: vampi (:5000) e teampass-web (:8081)
+#   net_interna      172.19.0.0/16  internal: true, sem porta publicada (as 5 "máquinas")
+#   net_teampass_db  172.20.0.0/16  internal: true, só o banco do TeamPass
+# O teampass-web é o único container nas três redes: é o pivô da cadeia de ataque.
+name: bsdcorp
+
+networks:
+  net_dmz:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.18.0.0/16
+  net_interna:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.19.0.0/16
+  net_teampass_db:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
+
+services:
+  # API deliberadamente vulnerável (OWASP API Top 10). /users/v1/_debug vaza usuários e senhas.
+  # Só existe a tag "latest" no Docker Hub, então a imagem fica fixada pelo digest usado no lab.
+  vampi:
+    image: erev0s/vampi@sha256:0a5a224b6e14ae7da6a6ea265178ff71286ff903aec74adee98f660bb0e4ca12
+    container_name: vampi
+    environment:
+      - vulnerable=1
+      - tokentimetolive=3600
+    networks:
+      net_dmz:
+        ipv4_address: 172.18.0.2
+    ports:
+      - "5000:5000"
+    restart: unless-stopped
+
+  # Pivô: TeamPass 3.1.4.30, afetado pela GHSA-988j-pf6f-2m2r (RCE não autenticado,
+  # corrigido na 3.2.3.1). Ver ../docs/caso-de-uso.md, passo 2.
+  teampass-web:
+    build: ./teampass
+    container_name: teampass-web
+    volumes:
+      - teampass_html:/var/www/html
+    networks:
+      net_dmz:
+        ipv4_address: 172.18.0.3
+      net_interna:
+        ipv4_address: 172.19.0.7
+      net_teampass_db:
+        ipv4_address: 172.20.0.3
+    ports:
+      - "8081:80"
+    depends_on: [teampass-db]
+    restart: unless-stopped
+
+  teampass-db:
+    image: mariadb:10.11
+    container_name: teampass-db
+    environment:
+      - MYSQL_ROOT_PASSWORD=P4r4b3m_D3p0is_2026!
+      - MYSQL_DATABASE=teampass
+      - MYSQL_USER=teampass
+      - MYSQL_PASSWORD=S3nh4_C0fr3_2026!
+    networks:
+      net_teampass_db:
+        ipv4_address: 172.20.0.2
+    restart: unless-stopped
+
+  # T1078: a funcionária "ana" reusa no SSH a senha que a VAmPI vaza (pass1).
+  workstation-financeiro:
+    build: ./workstation-financeiro
+    container_name: workstation-financeiro
+    networks:
+      net_interna:
+        ipv4_address: 172.19.0.2
+    restart: unless-stopped
+
+  # T1552.004: chave privada sem passphrase em ~carlos/.ssh/id_ed25519.
+  # O par de chaves é gerado na instalação (provision.sh), não fica versionado.
+  workstation-ti:
+    build: ./workstation-ti
+    container_name: workstation-ti
+    volumes:
+      - ./secrets/backup_id_ed25519:/home/carlos/.ssh/id_ed25519:ro
+    networks:
+      net_interna:
+        ipv4_address: 172.19.0.4
+    restart: unless-stopped
+
+  # T1021.004 + T1548.003: aceita a chave acima e dá sudo NOPASSWD ao backupadm.
+  servidor-backup:
+    build: ./servidor-backup
+    container_name: servidor-backup
+    volumes:
+      - ./secrets/backup_id_ed25519.pub:/home/backupadm/.ssh/authorized_keys:ro
+    networks:
+      net_interna:
+        ipv4_address: 172.19.0.5
+    restart: unless-stopped
+
+  # T1039 + T1210: share anônimo com backup_db.conf esquecido; Samba 4.6.3 (CVE-2017-7494).
+  servidor-arquivos:
+    image: vulhub/samba:4.6.3
+    container_name: servidor-arquivos
+    tty: true
+    volumes:
+      - ./servidor-arquivos/smb.conf:/usr/local/samba/etc/smb.conf
+      - ./servidor-arquivos/shared:/home/share
+    networks:
+      net_interna:
+        ipv4_address: 172.19.0.3
+    restart: unless-stopped
+
+  # Objetivo final: tabela "clientes" (dados 100% fictícios). A senha de root vaza no share.
+  banco-de-dados:
+    image: mariadb:11
+    container_name: banco-de-dados
+    environment:
+      - MYSQL_ROOT_PASSWORD=Tr0car_D3p0is_2026!
+      - MYSQL_DATABASE=bsdcorp
+    volumes:
+      - ./banco-de-dados/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      net_interna:
+        ipv4_address: 172.19.0.6
+    restart: unless-stopped
+
+volumes:
+  teampass_html:

